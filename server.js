@@ -4,14 +4,19 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const { PrismaClient } = require('@prisma/client');
+const createAuthRouter = require('./routes/authRoutes');
+const { getFrontendOrigin } = require('./middleware/auth');
 
 const app = express();
 const prisma = new PrismaClient();
 
 app.use(cors({
-  origin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173',
+  origin: getFrontendOrigin(),
   credentials: true,
 }));
+app.use(express.json());
+app.use(cookieParser());
+app.use('/auth', createAuthRouter(prisma));
 
 app.get('/', (req, res) => {
   res.send('Hello World');
@@ -55,26 +60,6 @@ app.get('/products/:id', async (req, res) => {
     res.status(500).json({ error: 'Failed to fetch product' });
   }
 });
-app.post('/signup', async (req, res) => {
-  try {
-    const { name, email, password } = req.body;
-    const signup = await prisma.signup.create({
-      data: {
-        name,
-        email,
-        password,
-      },
-    });
-    res.json(signup);
-  } catch (error) {
-    console.error('Failed to create signup:', error);
-    res.status(500).json({ error: 'Failed to create signup' });
-  }
-});
-
-       
-
-
 app.listen(3000, () => {
   console.log('Server is running on port 3000');
 });

@@ -32,14 +32,3 @@ model User {
   passwordHash String
   createdAt    DateTime @default(now())
 }
-
-
-model Signup {
-  id          String   @id @default(uuid()) @db.Uuid
-  email       String   @unique
-  firstName String
-  LastName     String
-  imageUrl    String?
-dateOfBirth  String 
-phonenumber   String
-}
