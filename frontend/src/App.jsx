@@ -1,9 +1,14 @@
-import { Link, Route, Routes } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { selectCartItemCount } from './features/cart/cartSlice'
-import { useGetProductsQuery } from './services/productsApi'
+import {
+  useGetCurrentUserQuery,
+  useGetProductsQuery,
+} from './services/productsApi'
 import CartPage from './pages/CartPage'
+import LoginPage from './pages/LoginPage'
 import ProductDetailsPage from './pages/ProductDetailsPage'
+import SignUpPage from './pages/SignUpPage'
 import './App.css'
 
 function ProductCard({ product }) {
@@ -88,6 +93,52 @@ function ProductListPage() {
   )
 }
 
+function CheckoutRoute() {
+  const location = useLocation()
+  const { data, error, isLoading, refetch } = useGetCurrentUserQuery()
+console.log("checkout",{ data, error, isLoading })
+  if (isLoading) {
+    return <p className="state-message" role="status">Checking your account…</p>
+  }
+
+  if (error?.status === 401) {
+    const nextPath = `${location.pathname}${location.search}`
+    return (
+      <Navigate
+        to={`/signup?next=${encodeURIComponent(nextPath)}`}
+        replace
+      />
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="state-message error-state" role="alert">
+        <p>Could not verify your account. Please try again.</p>
+        <button className="retry-button" onClick={refetch} type="button">
+          Retry
+        </button>
+      </div>
+    )
+  }
+
+  if (!data?.user) {
+    return (
+      <p className="state-message error-state" role="alert">
+        Could not verify your account.
+      </p>
+    )
+  }
+
+  return (
+    <section className="cart-page">
+      <h1>Checkout</h1>
+      <p>Signed in as {data.user.firstName} {data.user.lastName}.</p>
+      <p>Order placement is not available yet.</p>
+    </section>
+  )
+}
+
 function App() {
   const cartItemCount = useSelector(selectCartItemCount)
 
@@ -108,6 +159,9 @@ function App() {
           <Route path="/" element={<ProductListPage />} />
           <Route path="/products/:id" element={<ProductDetailsPage />} />
           <Route path="/cart" element={<CartPage />} />
+          <Route path="/signup" element={<SignUpPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/checkout" element={<CheckoutRoute />} />
           <Route
             path="*"
             element={

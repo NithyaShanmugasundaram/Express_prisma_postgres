@@ -1,10 +1,9 @@
-import { useState } from 'react'
 import { useSelector } from 'react-redux'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 function CartPage() {
   const items = useSelector((state) => state.cart.items)
-  const [checkoutMessage, setCheckoutMessage] = useState('')
+  const navigate = useNavigate()
   const subtotal = items.reduce(
     (total, item) => total + Number(item.price) * item.quantity,
     0,
@@ -55,16 +54,11 @@ function CartPage() {
         </div>
         <button
           className="checkout-button"
-          onClick={() => setCheckoutMessage('Checkout is not available yet.')}
+          onClick={() => navigate('/checkout')}
           type="button"
         >
           Checkout
         </button>
-        {checkoutMessage && (
-          <p className="checkout-message" role="status">
-            {checkoutMessage}
-          </p>
-        )}
       </div>
     </section>
   )
