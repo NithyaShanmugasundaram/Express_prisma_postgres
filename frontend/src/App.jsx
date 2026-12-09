@@ -1,7 +1,9 @@
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { useSelector } from 'react-redux'
-import { selectCartItemCount } from './features/cart/cartSlice'
+import { useDispatch, useSelector } from 'react-redux'
+import { useState } from 'react'
+import { clearCart, selectCartItemCount } from './features/cart/cartSlice'
 import {
+  useCreateOrderMutation,
   useGetCurrentUserQuery,
   useGetProductsQuery,
 } from './services/productsApi'
@@ -95,8 +97,35 @@ function ProductListPage() {
 
 function CheckoutRoute() {
   const location = useLocation()
+  const dispatch = useDispatch()
+  const items = useSelector((state) => state.cart.items)
   const { data, error, isLoading, refetch } = useGetCurrentUserQuery()
-console.log("checkout",{ data, error, isLoading })
+  const [createOrder, { isLoading: isPlacingOrder }] = useCreateOrderMutation()
+  const [placedOrder, setPlacedOrder] = useState(null)
+  const [orderError, setOrderError] = useState('')
+  const subtotal = items.reduce(
+    (total, item) => total + Number(item.price) * item.quantity,
+    0,
+  )
+
+  async function handlePlaceOrder() {
+    setOrderError('')
+    try {
+      const result = await createOrder({
+        items: items.map((item) => ({
+          productId: item.id,
+          quantity: item.quantity,
+        })),
+      }).unwrap()
+      setPlacedOrder(result.order)
+      dispatch(clearCart())
+    } catch (requestError) {
+      setOrderError(
+        requestError?.data?.error || 'Could not place your order. Please try again.',
+      )
+    }
+  }
+
   if (isLoading) {
     return <p className="state-message" role="status">Checking your account…</p>
   }
@@ -130,11 +159,108 @@ console.log("checkout",{ data, error, isLoading })
     )
   }
 
+  if (placedOrder) {
+    return (
+      <section className="cart-page">
+        <h1>Order placed</h1>
+        <p>Order number: {placedOrder.id}</p>
+        <p>Status: {placedOrder.status}</p>
+        <div className="cart-items">
+          {placedOrder.items.map((item) => (
+            <article className="cart-item" key={item.id}>
+              <div className="cart-item-image">
+                {item.imageUrl ? (
+                  <img src={item.imageUrl} alt={item.productName} />
+                ) : (
+                  <span className="image-placeholder">No image</span>
+                )}
+              </div>
+              <div className="cart-item-info">
+                <h2>{item.productName}</h2>
+                <p>
+                  Quantity: {item.quantity} · {Number(item.unitPrice).toFixed(2)} each
+                </p>
+              </div>
+              <p className="cart-item-price">
+                {(Number(item.unitPrice) * item.quantity).toFixed(2)}
+              </p>
+            </article>
+          ))}
+        </div>
+        <div className="cart-summary">
+          <div className="cart-subtotal">
+            <span>Order total</span>
+            <strong>{Number(placedOrder.subtotal).toFixed(2)}</strong>
+          </div>
+        </div>
+        <p>No payment was collected; payment processing is not set up yet.</p>
+        <Link className="back-link" to="/">Continue shopping</Link>
+      </section>
+    )
+  }
+
+  if (items.length === 0) {
+    return (
+      <section className="cart-page cart-empty">
+        <div>
+          <h1>Checkout</h1>
+          <p>Your cart is empty.</p>
+          <Link className="back-link" to="/">
+            Browse products
+          </Link>
+        </div>
+      </section>
+    )
+  }
+
   return (
     <section className="cart-page">
       <h1>Checkout</h1>
       <p>Signed in as {data.user.firstName} {data.user.lastName}.</p>
-      <p>Order placement is not available yet.</p>
+      <h2>Order details</h2>
+      <div className="cart-items">
+        {items.map((item) => (
+          <article className="cart-item" key={item.id}>
+            <div className="cart-item-image">
+              {item.imageUrl ? (
+                <img src={item.imageUrl} alt={item.name} />
+              ) : (
+                <span className="image-placeholder">No image</span>
+              )}
+            </div>
+            <div className="cart-item-info">
+              <h2>{item.name}</h2>
+              <p>
+                Quantity: {item.quantity} · {Number(item.price).toFixed(2)} each
+              </p>
+            </div>
+            <p className="cart-item-price">
+              {(Number(item.price) * item.quantity).toFixed(2)}
+            </p>
+          </article>
+        ))}
+      </div>
+      <div className="cart-summary">
+        <div className="cart-subtotal">
+          <span>Subtotal</span>
+          <strong>{subtotal.toFixed(2)}</strong>
+        </div>
+      </div>
+      {orderError && (
+        <p className="auth-error" role="alert">
+          {orderError}
+        </p>
+      )}
+      <p>No payment is collected in this checkout demo.</p>
+      <button
+        className="checkout-button"
+        disabled={isPlacingOrder}
+        onClick={handlePlaceOrder}
+        type="button"
+      >
+        {isPlacingOrder ? 'Placing order…' : 'Place order'}
+      </button>
+      <Link className="back-link" to="/cart">Edit cart</Link>
     </section>
   )
 }

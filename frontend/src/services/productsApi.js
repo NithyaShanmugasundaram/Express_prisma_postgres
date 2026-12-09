@@ -1,5 +1,8 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 
+const productApiUrl =
+  import.meta.env.VITE_PRODUCT_API_URL || 'http://localhost:3001'
+
 export const productsApi = createApi({
   reducerPath: 'productsApi',
   baseQuery: fetchBaseQuery({
@@ -9,10 +12,10 @@ export const productsApi = createApi({
   tagTypes: ['CurrentUser'],
   endpoints: (builder) => ({
     getProducts: builder.query({
-      query: () => 'products',
+      query: () => `${productApiUrl}/products`,
     }),
     getProduct: builder.query({
-      query: (id) => `products/${id}`,
+      query: (id) => `${productApiUrl}/products/${id}`,
     }),
     signUp: builder.mutation({
       query: (body) => ({
@@ -29,6 +32,13 @@ export const productsApi = createApi({
         body,
       }),
       invalidatesTags: ['CurrentUser'],
+    }),
+    createOrder: builder.mutation({
+      query: (body) => ({
+        url: 'orders',
+        method: 'POST',
+        body,
+      }),
     }),
     logout: builder.mutation({
       query: () => ({
@@ -48,6 +58,7 @@ export const {
   useGetProductsQuery,
   useGetProductQuery,
   useGetCurrentUserQuery,
+  useCreateOrderMutation,
   useLoginMutation,
   useLogoutMutation,
   useSignUpMutation,

@@ -16,10 +16,13 @@ const cartSlice = createSlice({
         state.items.push({ ...product, quantity: 1 })
       }
     },
+    clearCart(state) {
+      state.items = []
+    },
   },
 })
 
-export const { addItem } = cartSlice.actions
+export const { addItem, clearCart } = cartSlice.actions
 export const selectCartItemCount = (state) =>
   state.cart.items.reduce((count, item) => count + item.quantity, 0)
 export default cartSlice.reducer
