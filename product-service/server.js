@@ -27,8 +27,26 @@ app.get('/health', (req, res) => {
 });
 
 app.get('/products', async (req, res) => {
+  const search = req.query.search;
+  if (search !== undefined && typeof search !== 'string') {
+    return res.status(400).json({ error: 'Search must be a single text value' });
+  }
+
+  const searchTerm = search?.trim() || '';
+  if (searchTerm.length > 100) {
+    return res.status(400).json({ error: 'Search must be 100 characters or fewer' });
+  }
+
   try {
     const products = await prisma.product.findMany({
+      where: searchTerm
+        ? {
+            OR: [
+              { name: { contains: searchTerm, mode: 'insensitive' } },
+              { description: { contains: searchTerm, mode: 'insensitive' } },
+            ],
+          }
+        : undefined,
       select: {
         id: true,
         name: true,

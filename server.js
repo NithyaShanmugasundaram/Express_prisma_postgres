@@ -5,7 +5,7 @@ const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const { PrismaClient } = require('@prisma/client');
 const createAuthRouter = require('./routes/authRoutes');
-const createOrderRouter = require('./routes/orderRoutes');
+
 const { getFrontendOrigin } = require('./middleware/auth');
 
 const app = express();
@@ -18,7 +18,7 @@ app.use(cors({
 app.use(express.json());
 app.use(cookieParser());
 app.use('/auth', createAuthRouter(prisma));
-app.use('/orders', createOrderRouter());
+
 
 app.get('/', (req, res) => {
   res.send('Hello World');

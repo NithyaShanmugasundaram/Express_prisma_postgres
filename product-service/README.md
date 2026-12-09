@@ -3,6 +3,7 @@
 This Express service owns the product HTTP API:
 
 - `GET /products`
+- `GET /products?search=<term>` (optional, case-insensitive name/description search)
 - `GET /products/:id`
 - `GET /health`
 

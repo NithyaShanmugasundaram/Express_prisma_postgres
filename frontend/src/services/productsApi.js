@@ -12,7 +12,12 @@ export const productsApi = createApi({
   tagTypes: ['CurrentUser'],
   endpoints: (builder) => ({
     getProducts: builder.query({
-      query: () => `${productApiUrl}/products`,
+      query: (search = '') => {
+        const searchTerm = search.trim()
+        return searchTerm
+          ? `${productApiUrl}/products?search=${encodeURIComponent(searchTerm)}`
+          : `${productApiUrl}/products`
+      },
     }),
     getProduct: builder.query({
       query: (id) => `${productApiUrl}/products/${id}`,

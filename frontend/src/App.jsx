@@ -38,15 +38,27 @@ function ProductCard({ product }) {
 }
 
 function ProductListPage() {
+  const [searchText, setSearchText] = useState('')
+  const [submittedSearch, setSubmittedSearch] = useState('')
   const {
     data: products = [],
     error,
     isLoading,
     isError,
     refetch,
-  } = useGetProductsQuery()
+  } = useGetProductsQuery(submittedSearch)
 
   console.log({ products, error, isLoading, isError })
+
+  function handleSearch(event) {
+    event.preventDefault()
+    setSubmittedSearch(searchText.trim())
+  }
+
+  function clearSearch() {
+    setSearchText('')
+    setSubmittedSearch('')
+  }
 
   return (
     <>
@@ -64,6 +76,24 @@ function ProductListPage() {
           <span>{products.length} items</span>
         </div>
 
+        <form className="product-search" onSubmit={handleSearch} role="search">
+          <label htmlFor="product-search-input">Search products</label>
+          <input
+            id="product-search-input"
+            maxLength={100}
+            onChange={(event) => setSearchText(event.target.value)}
+            placeholder="Search by name or description"
+            type="search"
+            value={searchText}
+          />
+          <button type="submit">Search</button>
+          {searchText && (
+            <button className="product-search-clear" onClick={clearSearch} type="button">
+              Clear
+            </button>
+          )}
+        </form>
+
         {isLoading && (
           <p className="state-message" role="status">
             Loading products…
@@ -80,7 +110,11 @@ function ProductListPage() {
         )}
 
         {!isLoading && !isError && products.length === 0 && (
-          <p className="state-message">No products are available yet.</p>
+          <p className="state-message">
+            {submittedSearch
+              ? `No products found for "${submittedSearch}".`
+              : 'No products are available yet.'}
+          </p>
         )}
 
         {!isError && products.length > 0 && (
