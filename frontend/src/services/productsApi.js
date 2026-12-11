@@ -14,6 +14,7 @@ export const productsApi = createApi({
     getProducts: builder.query({
       query: (search = '') => {
         const searchTerm = search.trim()
+        console.log({searchTerm})
         return searchTerm
           ? `${productApiUrl}/products?search=${encodeURIComponent(searchTerm)}`
           : `${productApiUrl}/products`
